@@ -1,0 +1,39 @@
+{
+  "name": "diagnose_mcp_stack",
+  "description": "Given a description of the user's workflow or goals, diagnoses their current MCP stack completeness and recommends what to add, remove, or fix. Also detects common misconfigurations by cross-referencing registered servers against known working patterns.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "workflow_description": {
+        "type": "string",
+        "description": "Free-text description of what the user wants to do with Claude (e.g. 'manage GitHub PRs, search the web, and read Notion docs'). KEYSMITH maps this to required MCP servers."
+      },
+      "check_existing": {
+        "type": "boolean",
+        "description": "Whether to also audit currently registered servers for health issues.",
+        "default": true
+      },
+      "output_as_checklist": {
+        "type": "boolean",
+        "description": "Whether to format recommendations as a markdown checklist with setup complexity ratings.",
+        "default": true
+      }
+    },
+    "required": ["workflow_description"]
+  },
+  "_meta": {
+    "reads_from_para": ["Resources/MCP-Stack", "Resources/API-Keys"],
+    "output_format": {
+      "current_stack": "[{ server_name, status, health }]",
+      "recommended_additions": "[{ server_name, rationale, setup_complexity, required_keys }]",
+      "issues": "[{ server_name, issue, remediation }]",
+      "setup_checklist": "markdown string"
+    },
+    "setup_complexity_scale": {
+      "1": "Copy-paste config, no key needed",
+      "2": "One API key, available in provider dashboard",
+      "3": "OAuth flow or multiple keys/scopes",
+      "4": "Self-hosted server or complex auth"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "name": "register_mcp_server",
+  "description": "Registers a new MCP server configuration into the local knowledge base and generates the required mcpServers JSON block for Claude Desktop or Claude Code CLI. Validates transport mode, required env vars, and key references before writing.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "server_name": {
+        "type": "string",
+        "description": "Unique identifier for the MCP server (e.g. 'github', 'filesystem', 'brave-search'). Used as the key in the mcpServers block."
+      },
+      "transport": {
+        "type": "string",
+        "enum": ["stdio", "sse"],
+        "description": "Transport mode. 'stdio' launches a local process; 'sse' connects to a remote SSE endpoint."
+      },
+      "command": {
+        "type": "string",
+        "description": "Required for stdio transport. The command to execute (e.g. 'npx', 'uvx', 'node')."
+      },
+      "args": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Arguments passed to the command. For npx-based servers, typically ['-y', '@modelcontextprotocol/server-name']."
+      },
+      "url": {
+        "type": "string",
+        "description": "Required for sse transport. The SSE endpoint URL of the remote MCP server."
+      },
+      "env_vars": {
+        "type": "object",
+        "description": "Key-value map of environment variables to inject. Values should be references to stored keys (e.g. '$GITHUB_TOKEN') never raw secrets.",
+        "additionalProperties": { "type": "string" }
+      },
+      "required_key_names": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "List of key names (from the API key vault) that this server depends on. Used for dependency validation."
+      },
+      "target_client": {
+        "type": "string",
+        "enum": ["claude-desktop", "claude-code-cli", "both"],
+        "description": "Which Claude client this config targets. Affects output config path."
+      },
+      "description": {
+        "type": "string",
+        "description": "Human-readable description of what this MCP server provides."
+      },
+      "tags": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Tags for Second Brain indexing (e.g. ['github', 'version-control', 'code'])."
+      }
+    },
+    "required": ["server_name", "transport", "target_client"]
+  },
+  "_meta": {
+    "writes_to_para": "Resources/MCP-Stack",
+    "requires_confirmation": false,
+    "security_check": "validates env_var references before write",
+    "output_format": "mcpServers JSON block + env snippet"
+  }
+}

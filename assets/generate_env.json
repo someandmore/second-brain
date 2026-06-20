@@ -1,0 +1,48 @@
+{
+  "name": "generate_env",
+  "description": "Generates a .env.example scaffold or a shell export snippet for a given set of MCP servers or API keys. Outputs commented variable blocks with provider-specific format hints. Never outputs real values — always uses placeholder patterns.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "output_format": {
+        "type": "string",
+        "enum": ["dotenv", "shell_export", "json_env_block", "mcp_config_block"],
+        "description": "Output format. 'dotenv' produces a .env.example file. 'shell_export' produces bash export lines. 'json_env_block' produces the env object for a mcpServers config. 'mcp_config_block' produces a complete mcpServers JSON entry."
+      },
+      "server_names": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "MCP server names to generate env vars for. If empty, generates for all registered servers."
+      },
+      "include_optional": {
+        "type": "boolean",
+        "description": "Whether to include optional/recommended variables (commented out) in addition to required ones.",
+        "default": true
+      },
+      "include_gitignore_reminder": {
+        "type": "boolean",
+        "description": "Appends a comment block reminding the user to add .env to .gitignore.",
+        "default": true
+      },
+      "target_path": {
+        "type": "string",
+        "description": "Optional file path hint for output label (e.g. '~/.claude/.env'). Does not write to disk — KEYSMITH returns content for user review."
+      }
+    },
+    "required": ["output_format"]
+  },
+  "_meta": {
+    "reads_from_para": ["Resources/API-Keys", "Resources/MCP-Stack"],
+    "side_effects": "none — read-only generation, no writes without user confirmation",
+    "placeholder_formats": {
+      "anthropic": "sk-ant-api03-XXXXXXXXXXXXXXXXXXXX",
+      "openai": "sk-XXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "github_pat": "ghp_XXXXXXXXXXXXXXXXXXXX",
+      "github_fine_grained": "github_pat_XXXXXXXXXXXXXXXXXXXX",
+      "slack": "xoxb-XXXXXXXX-XXXXXXXX-XXXXXXXXXXXXXXXX",
+      "notion": "secret_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "brave": "BSA_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "linear": "lin_api_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    }
+  }
+}

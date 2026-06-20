@@ -1,0 +1,81 @@
+{
+  "name": "store_api_key",
+  "description": "Stores API key metadata (never the raw value) in the local knowledge base. Validates key format against known provider patterns, records scope, creation date, and expiry. The raw key value is stored only as an env var reference — KEYSMITH never echoes or persists plaintext secrets.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "key_name": {
+        "type": "string",
+        "description": "Unique name for this key entry (e.g. 'GITHUB_TOKEN', 'ANTHROPIC_API_KEY', 'BRAVE_API_KEY'). Used as the env var name."
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "anthropic",
+          "openai",
+          "github",
+          "gitlab",
+          "slack",
+          "notion",
+          "linear",
+          "brave",
+          "google",
+          "aws",
+          "azure",
+          "cloudflare",
+          "stripe",
+          "twilio",
+          "sendgrid",
+          "postgres",
+          "supabase",
+          "vercel",
+          "netlify",
+          "custom"
+        ],
+        "description": "The service provider this key belongs to."
+      },
+      "key_type": {
+        "type": "string",
+        "enum": ["api_key", "bearer_token", "pat", "oauth_token", "webhook_secret", "service_account", "connection_string"],
+        "description": "The authentication mechanism this key uses."
+      },
+      "key_prefix_hint": {
+        "type": "string",
+        "description": "First 8-12 characters of the key for identification (e.g. 'sk-ant-ap', 'ghp_1A2B3'). Never the full key."
+      },
+      "scopes": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Granted permission scopes (e.g. ['repo', 'read:org'] for GitHub, ['models:read', 'models:write'] for Anthropic)."
+      },
+      "created_at": {
+        "type": "string",
+        "description": "ISO 8601 date when the key was created/issued."
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "ISO 8601 expiry date. Null for non-expiring keys. KEYSMITH will flag keys approaching expiry."
+      },
+      "associated_servers": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "MCP server names that depend on this key."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Optional notes (e.g. 'read-only key for CI', 'personal account token')."
+      },
+      "rotation_interval_days": {
+        "type": "integer",
+        "description": "Recommended rotation interval in days. KEYSMITH uses provider defaults if not specified."
+      }
+    },
+    "required": ["key_name", "provider", "key_type"]
+  },
+  "_meta": {
+    "writes_to_para": "Resources/API-Keys",
+    "requires_confirmation": false,
+    "raw_key_policy": "NEVER stored. Only prefix hint + metadata persisted.",
+    "validation": "key_prefix_hint is validated against provider format patterns before write"
+  }
+}
